@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/homeFragment">
+
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.example.shopai.ui.home.HomeFragment"
+        android:label="@string/nav_home">
+        <action
+            android:id="@+id/action_home_to_detail"
+            app:destination="@id/detailFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/detailFragment"
+        android:name="com.example.shopai.ui.detail.DetailFragment"
+        android:label="@string/detail_title">
+        <argument
+            android:name="productId"
+            app:argType="integer" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/aiChatFragment"
+        android:name="com.example.shopai.ui.ai.AiChatFragment"
+        android:label="@string/nav_ai" />
+
+    <fragment
+        android:id="@+id/cartFragment"
+        android:name="com.example.shopai.ui.cart.CartFragment"
+        android:label="@string/nav_cart">
+        <action
+            android:id="@+id/action_cart_to_detail"
+            app:destination="@id/detailFragment" />
+    </fragment>
+
+</navigation>

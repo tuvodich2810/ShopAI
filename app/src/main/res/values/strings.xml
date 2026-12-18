@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ShopAI</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Trang chủ</string>
+    <string name="nav_ai">Trợ lý AI</string>
+    <string name="nav_cart">Giỏ hàng</string>
+
+    <!-- Common States -->
+    <string name="action_retry">Thử lại</string>
+    <string name="action_cancel">Hủy</string>
+    <string name="action_confirm">Xác nhận</string>
+    <string name="error_generic">Đã có lỗi xảy ra. Vui lòng thử lại.</string>
+    <string name="error_network">Không có kết nối mạng. Hãy kiểm tra và thử lại.</string>
+    <string name="error_missing_gemini_key">Chưa cấu hình GEMINI_API_KEY trong local.properties.</string>
+
+    <!-- Home -->
+    <string name="home_title">Khám phá ShopAI</string>
+    <string name="home_search_hint">Tìm kiếm sản phẩm…</string>
+    <string name="category_all">Tất cả</string>
+    <string name="home_empty">Không tìm thấy sản phẩm phù hợp.</string>
+    <string name="discount_format">-%1$d%%</string>
+    <string name="rating_format">%1$.1f</string>
+
+    <!-- Detail -->
+    <string name="detail_title">Chi tiết sản phẩm</string>
+    <string name="detail_brand_unknown">Thương hiệu đang cập nhật</string>
+    <string name="detail_stock_format">Còn %1$d sản phẩm</string>
+    <string name="detail_reviews_title">Đánh giá khách hàng</string>
+    <string name="detail_no_reviews">Chưa có đánh giá nào.</string>
+    <string name="detail_reviewer_anonymous">Khách hàng</string>
+    <string name="detail_add_to_cart">Thêm vào giỏ</string>
+    <string name="detail_added_to_cart">Đã thêm vào giỏ hàng</string>
+    <string name="detail_favorite_added">Đã thêm vào yêu thích</string>
+    <string name="detail_favorite_removed">Đã bỏ khỏi yêu thích</string>
+    <string name="detail_ask_ai">Hỏi ShopAI về món này</string>
+    <string name="detail_ai_title">Nhận xét từ ShopAI</string>
+    <string name="detail_ai_loading">ShopAI đang phân tích sản phẩm…</string>
+    <string name="detail_ai_retry">Hỏi lại</string>
+
+    <!-- AI Assistant -->
+    <string name="ai_title">Trợ lý mua sắm ShopAI</string>
+    <string name="ai_input_hint">Nhập nhu cầu mua sắm của bạn…</string>
+    <string name="ai_send">Gửi</string>
+    <string name="ai_clear_history">Xóa lịch sử</string>
+    <string name="ai_clear_confirm_title">Xóa lịch sử trò chuyện?</string>
+    <string name="ai_clear_confirm_message">Toàn bộ lịch sử hỏi đáp với ShopAI sẽ bị xóa khỏi thiết bị.</string>
+    <string name="ai_typing">ShopAI đang trả lời…</string>
+    <string name="ai_empty">Hãy hỏi ShopAI để được tư vấn sản phẩm phù hợp với nhu cầu của bạn.</string>
+    <string name="ai_retry_send">Gửi lại</string>
+    <string name="ai_suggestion_1">Tư vấn điện thoại dưới 500$</string>
+    <string name="ai_suggestion_2">Gợi ý laptop học tập tốt</string>
+    <string name="ai_suggestion_3">Quà tặng sinh nhật dưới 100$</string>
+
+    <!-- Cart & Favorites -->
+    <string name="cart_title">Giỏ hàng &amp; Yêu thích</string>
+    <string name="tab_cart">Giỏ hàng</string>
+    <string name="tab_favorites">Yêu thích</string>
+    <string name="cart_empty">Giỏ hàng của bạn đang trống.</string>
+    <string name="favorites_empty">Bạn chưa lưu sản phẩm yêu thích nào.</string>
+    <string name="cart_total_label">Tổng cộng:</string>
+    <string name="cart_checkout">Thanh toán</string>
+    <string name="cart_clear_all">Xóa giỏ</string>
+    <string name="cart_clear_confirm_title">Xóa toàn bộ giỏ hàng?</string>
+    <string name="cart_clear_confirm_message">Tất cả sản phẩm trong giỏ hàng sẽ bị xóa.</string>
+    <string name="cart_checkout_demo_message">Đặt hàng thành công (Demo đơn hàng tổng %1$s).</string>
+    <string name="favorite_move_to_cart">Thêm vào giỏ</string>
+    <string name="favorite_remove">Bỏ thích</string>
+</resources>
