@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#1565C0</color>
+    <color name="primary_dark">#0D47A1</color>
+    <color name="primary_container">#E3F2FD</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="secondary">#00897B</color>
+    <color name="secondary_container">#E0F2F1</color>
+    <color name="background">#F7F9FC</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_variant">#EEF2F6</color>
+    <color name="text_primary">#1A1C1E</color>
+    <color name="text_secondary">#5E6573</color>
+    <color name="outline">#D6DCE5</color>
+    <color name="error">#C62828</color>
+    <color name="discount_badge">#E53935</color>
+    <color name="rating_star">#FFB300</color>
+    <color name="favorite_red">#E53935</color>
+    <color name="chat_user_bg">#1565C0</color>
+    <color name="chat_ai_bg">#FFFFFF</color>
+</resources>
