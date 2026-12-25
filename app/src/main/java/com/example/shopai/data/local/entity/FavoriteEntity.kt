@@ -8,6 +8,7 @@ data class FavoriteEntity(
     @PrimaryKey val productId: Int,
     val title: String,
     val price: Double,
+    val discountPercentage: Double = 0.0,
     val thumbnail: String,
     val rating: Double,
     val addedAt: Long

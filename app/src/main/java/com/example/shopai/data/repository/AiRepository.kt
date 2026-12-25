@@ -59,7 +59,7 @@ class AiRepository(
                         Part("Bạn là trợ lý mua sắm ShopAI. Trả lời tiếng Việt tự nhiên, ngắn gọn, khách quan.")
                     )
                 ),
-                generationConfig = GenerationConfig(temperature = 0.6, maxOutputTokens = 512)
+                generationConfig = GenerationConfig(temperature = 0.6, maxOutputTokens = 1024)
             )
 
             Log.d(Constants.LOG_TAG, "AiRepository.askAboutProduct start id=${product.id}")
@@ -82,11 +82,32 @@ class AiRepository(
             }
         }
 
-    suspend fun chat(question: String, products: List<ProductDto>): Resource<String> =
+    suspend fun chat(
+        question: String,
+        products: List<ProductDto>,
+        saveUserMessage: Boolean = true
+    ): Resource<String> =
         withContext(Dispatchers.IO) {
             val trimmedQuestion = question.trim()
             if (trimmedQuestion.isEmpty()) {
                 return@withContext Resource.Error("Vui lòng nhập câu hỏi.")
+            }
+
+            val rawRecent = chatDao.getRecent(limit = 10).reversed()
+            val recentTurns = if (!saveUserMessage && rawRecent.lastOrNull()?.role == "user") {
+                rawRecent.dropLast(1)
+            } else {
+                rawRecent
+            }
+
+            if (saveUserMessage) {
+                chatDao.insert(
+                    ChatHistoryEntity(
+                        role = "user",
+                        message = trimmedQuestion,
+                        timestamp = System.currentTimeMillis()
+                    )
+                )
             }
 
             val apiKey = BuildConfig.GEMINI_API_KEY
@@ -96,7 +117,6 @@ class AiRepository(
                 )
             }
 
-            val recentTurns = chatDao.getRecent(limit = 10).reversed()
             val contents = recentTurns.map { turn ->
                 Content(
                     role = if (turn.role == "model") "model" else "user",
@@ -132,7 +152,7 @@ class AiRepository(
                         )
                     )
                 ),
-                generationConfig = GenerationConfig(temperature = 0.6, maxOutputTokens = 600)
+                generationConfig = GenerationConfig(temperature = 0.6, maxOutputTokens = 1024)
             )
 
             Log.d(Constants.LOG_TAG, "AiRepository.chat start turns=${contents.size}")
@@ -148,22 +168,14 @@ class AiRepository(
                         Log.d(Constants.LOG_TAG, "AiRepository.chat empty/blocked=$blockReason")
                         Resource.Error("AI chưa trả lời được câu hỏi này. Hãy thử diễn đạt khác.")
                     } else {
-                        val now = System.currentTimeMillis()
-                        chatDao.insert(
-                            ChatHistoryEntity(
-                                role = "user",
-                                message = trimmedQuestion,
-                                timestamp = now
-                            )
-                        )
                         chatDao.insert(
                             ChatHistoryEntity(
                                 role = "model",
                                 message = replyText,
-                                timestamp = now + 1
+                                timestamp = System.currentTimeMillis()
                             )
                         )
-                        Log.d(Constants.LOG_TAG, "AiRepository.chat saved to Room")
+                        Log.d(Constants.LOG_TAG, "AiRepository.chat saved model reply to Room")
                         Resource.Success(replyText)
                     }
                 }

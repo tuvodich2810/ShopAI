@@ -52,6 +52,7 @@ fun ProductDto.toFavoriteEntity(addedAt: Long = System.currentTimeMillis()): Fav
         productId = id,
         title = title,
         price = price,
+        discountPercentage = discountPercentage,
         thumbnail = thumbnail.orEmpty(),
         rating = rating,
         addedAt = addedAt

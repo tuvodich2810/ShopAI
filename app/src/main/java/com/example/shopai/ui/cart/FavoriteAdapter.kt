@@ -9,6 +9,7 @@ import com.bumptech.glide.Glide
 import com.example.shopai.R
 import com.example.shopai.data.local.entity.FavoriteEntity
 import com.example.shopai.databinding.ItemFavoriteBinding
+import com.example.shopai.utils.discountedPrice
 import com.example.shopai.utils.toPriceText
 
 class FavoriteAdapter(
@@ -36,7 +37,8 @@ class FavoriteAdapter(
 
         fun bind(item: FavoriteEntity) {
             binding.tvTitle.text = item.title
-            binding.tvPrice.text = item.price.toPriceText()
+            val finalPrice = item.price.discountedPrice(item.discountPercentage)
+            binding.tvPrice.text = finalPrice.toPriceText()
 
             Glide.with(binding.ivThumbnail)
                 .load(item.thumbnail)

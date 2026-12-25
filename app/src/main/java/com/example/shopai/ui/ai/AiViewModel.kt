@@ -31,6 +31,15 @@ class AiViewModel(
     private var lastQuestion: String? = null
 
     fun send(question: String) {
+        sendInternal(question, saveUserMessage = true)
+    }
+
+    fun retryLast() {
+        val question = lastQuestion ?: return
+        sendInternal(question, saveUserMessage = false)
+    }
+
+    private fun sendInternal(question: String, saveUserMessage: Boolean) {
         val trimmed = question.trim()
         if (trimmed.isEmpty() || _sending.value) return
 
@@ -40,17 +49,12 @@ class AiViewModel(
 
         viewModelScope.launch {
             val candidateProducts = findCandidateProducts(trimmed)
-            when (val result = aiRepository.chat(trimmed, candidateProducts)) {
+            when (val result = aiRepository.chat(trimmed, candidateProducts, saveUserMessage)) {
                 is Resource.Error -> _error.value = result.message
                 is Resource.Success, is Resource.Loading -> Unit
             }
             _sending.value = false
         }
-    }
-
-    fun retryLast() {
-        val question = lastQuestion ?: return
-        send(question)
     }
 
     fun clearError() {

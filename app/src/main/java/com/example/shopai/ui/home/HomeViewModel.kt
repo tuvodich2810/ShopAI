@@ -33,6 +33,9 @@ class HomeViewModel(
     private val _isLoadingMore = MutableStateFlow(false)
     val isLoadingMore: StateFlow<Boolean> = _isLoadingMore.asStateFlow()
 
+    private val _loadMoreError = MutableStateFlow<String?>(null)
+    val loadMoreError: StateFlow<String?> = _loadMoreError.asStateFlow()
+
     private var currentPage = 0
     private var canLoadMore = true
     private var loadedItems = mutableListOf<ProductDto>()
@@ -96,9 +99,14 @@ class HomeViewModel(
         loadFirstPage()
     }
 
+    fun clearLoadMoreError() {
+        _loadMoreError.value = null
+    }
+
     private fun fetchPage(page: Int, isRefresh: Boolean) {
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
+            _loadMoreError.value = null
             if (isRefresh) {
                 _products.value = Resource.Loading
             } else {
@@ -131,6 +139,8 @@ class HomeViewModel(
                 is Resource.Error -> {
                     if (isRefresh) {
                         _products.value = result
+                    } else {
+                        _loadMoreError.value = result.message
                     }
                 }
                 is Resource.Loading -> Unit

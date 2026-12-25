@@ -1,5 +1,6 @@
 package com.example.shopai.data.remote
 
+import com.example.shopai.BuildConfig
 import com.example.shopai.data.remote.api.GeminiApiService
 import com.example.shopai.data.remote.api.ProductApiService
 import com.example.shopai.utils.Constants
@@ -13,7 +14,11 @@ object RetrofitClient {
 
     private val okHttp: OkHttpClient by lazy {
         val logging = HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BODY
+            level = if (BuildConfig.DEBUG) {
+                HttpLoggingInterceptor.Level.BODY
+            } else {
+                HttpLoggingInterceptor.Level.NONE
+            }
             redactHeader("x-goog-api-key")
         }
         OkHttpClient.Builder()

@@ -9,10 +9,14 @@ import com.example.shopai.data.remote.dto.ProductDto
 import com.example.shopai.data.remote.dto.firstText
 import com.example.shopai.data.remote.dto.toCartItemEntity
 import com.example.shopai.data.remote.dto.toFavoriteEntity
+import com.example.shopai.data.repository.OcrRepository
+import com.example.shopai.ui.camera.OcrViewModel
 import com.example.shopai.utils.discountedPrice
 import com.example.shopai.utils.toPriceText
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ShopAiUnitTest {
@@ -59,6 +63,7 @@ class ShopAiUnitTest {
 
         val favEntity = dto.toFavoriteEntity(addedAt = 12345L)
         assertEquals(42, favEntity.productId)
+        assertEquals(10.0, favEntity.discountPercentage, 0.001)
         assertEquals(4.7, favEntity.rating, 0.001)
         assertEquals(12345L, favEntity.addedAt)
     }
@@ -71,5 +76,29 @@ class ShopAiUnitTest {
         )
         val total = items.sumOf { it.price.discountedPrice(it.discountPercentage) * it.quantity }
         assertEquals(230.0, total, 0.001)
+    }
+
+    @Test
+    fun `camera ocr keyword extractor returns clean product keyword`() {
+        assertEquals("iPhone 15", OcrViewModel.extractKeywordFromOcr("  iPhone 15 Pro Max\n256GB  "))
+        assertNull(OcrViewModel.extractKeywordFromOcr("   !!!   "))
+    }
+
+    @Test
+    fun `ocr viewmodel stabilizes after 3 consecutive frames and auto-pauses in one-shot mode`() {
+        val viewModel = OcrViewModel(OcrRepository())
+        viewModel.startOneShotScan()
+
+        viewModel.onTextRecognized("iPhone 15 Pro")
+        assertEquals("", viewModel.uiState.value.extractedKeyword)
+        assertFalse(viewModel.uiState.value.isPaused)
+
+        viewModel.onTextRecognized("iPhone 15 Pro")
+        assertEquals("", viewModel.uiState.value.extractedKeyword)
+        assertFalse(viewModel.uiState.value.isPaused)
+
+        viewModel.onTextRecognized("iPhone 15 Pro")
+        assertEquals("iPhone 15", viewModel.uiState.value.extractedKeyword)
+        assertTrue(viewModel.uiState.value.isPaused)
     }
 }

@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">#1565C0</color>
-    <color name="primary_dark">#0D47A1</color>
-    <color name="primary_container">#E3F2FD</color>
+    <color name="primary">#2563EB</color>
+    <color name="primary_dark">#1D4ED8</color>
+    <color name="primary_container">#EFF6FF</color>
     <color name="on_primary">#FFFFFF</color>
-    <color name="secondary">#00897B</color>
-    <color name="secondary_container">#E0F2F1</color>
-    <color name="background">#F7F9FC</color>
+    <color name="secondary">#0D9488</color>
+    <color name="secondary_container">#CCFBF1</color>
+    <color name="background">#F4F6FA</color>
     <color name="surface">#FFFFFF</color>
-    <color name="surface_variant">#EEF2F6</color>
-    <color name="text_primary">#1A1C1E</color>
-    <color name="text_secondary">#5E6573</color>
-    <color name="outline">#D6DCE5</color>
-    <color name="error">#C62828</color>
-    <color name="discount_badge">#E53935</color>
-    <color name="rating_star">#FFB300</color>
-    <color name="favorite_red">#E53935</color>
-    <color name="chat_user_bg">#1565C0</color>
+    <color name="surface_variant">#EEF2F7</color>
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#64748B</color>
+    <color name="outline">#E2E8F0</color>
+    <color name="error">#DC2626</color>
+    <color name="discount_badge">#EF4444</color>
+    <color name="rating_star">#F59E0B</color>
+    <color name="favorite_red">#EF4444</color>
+    <color name="chat_user_bg">#2563EB</color>
     <color name="chat_ai_bg">#FFFFFF</color>
 </resources>

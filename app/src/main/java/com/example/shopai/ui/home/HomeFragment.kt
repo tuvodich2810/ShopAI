@@ -1,9 +1,16 @@
 package com.example.shopai.ui.home
 
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.core.os.bundleOf
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
@@ -19,8 +26,10 @@ import com.example.shopai.R
 import com.example.shopai.ShopAiApp
 import com.example.shopai.data.remote.dto.CategoryDto
 import com.example.shopai.databinding.FragmentHomeBinding
+import com.example.shopai.ui.camera.CameraSearchActivity
 import com.example.shopai.utils.Resource
 import com.google.android.material.chip.Chip
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment() {
@@ -33,6 +42,58 @@ class HomeFragment : Fragment() {
     }
 
     private lateinit var adapter: ProductAdapter
+    private var renderedCategories: List<CategoryDto> = emptyList()
+
+    private val cameraSearchLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val data = result.data ?: return@registerForActivityResult
+            val action = data.getStringExtra(CameraSearchActivity.EXTRA_ACTION)
+            if (action == CameraSearchActivity.ACTION_ASK_AI) {
+                val scannedText = data
+                    .getStringExtra(CameraSearchActivity.EXTRA_SCANNED_TEXT)
+                    ?.trim()
+                    .orEmpty()
+                if (scannedText.isNotEmpty() && isAdded) {
+                    val prompt = getString(R.string.camera_hybrid_ai_prompt, scannedText)
+                    findNavController().navigate(
+                        R.id.aiChatFragment,
+                        bundleOf("initialPrompt" to prompt)
+                    )
+                }
+            } else {
+                val scannedQuery = data
+                    .getStringExtra(CameraSearchActivity.EXTRA_SCANNED_QUERY)
+                    ?.trim()
+                    .orEmpty()
+                if (scannedQuery.isNotEmpty() && _binding != null) {
+                    binding.etSearch.setText(scannedQuery)
+                    binding.etSearch.setSelection(scannedQuery.length)
+                    viewModel.search(scannedQuery)
+                    Snackbar.make(
+                        binding.root,
+                        getString(R.string.camera_search_result_format, scannedQuery),
+                        Snackbar.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+    }
+
+    private val cameraPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            launchCameraSearch()
+        } else if (_binding != null) {
+            Snackbar.make(
+                binding.root,
+                R.string.camera_permission_denied,
+                Snackbar.LENGTH_LONG
+            ).show()
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -82,6 +143,30 @@ class HomeFragment : Fragment() {
             viewModel.retry()
         }
         binding.layoutEmpty.tvEmptyMessage.text = getString(R.string.home_empty)
+        binding.swipeRefresh.setColorSchemeResources(R.color.primary, R.color.secondary)
+        binding.swipeRefresh.setOnRefreshListener {
+            viewModel.retry()
+        }
+        binding.btnCameraSearch.setOnClickListener {
+            openCameraSearchWithPermission()
+        }
+    }
+
+    private fun openCameraSearchWithPermission() {
+        val granted = ContextCompat.checkSelfPermission(
+            requireContext(),
+            Manifest.permission.CAMERA
+        ) == PackageManager.PERMISSION_GRANTED
+        if (granted) {
+            launchCameraSearch()
+        } else {
+            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+        }
+    }
+
+    private fun launchCameraSearch() {
+        val intent = Intent(requireContext(), CameraSearchActivity::class.java)
+        cameraSearchLauncher.launch(intent)
     }
 
     private fun observeState() {
@@ -91,12 +176,15 @@ class HomeFragment : Fragment() {
                     viewModel.products.collect { state ->
                         when (state) {
                             is Resource.Loading -> {
-                                binding.pbLoading.isVisible = true
-                                binding.rvProducts.isVisible = false
+                                if (!binding.swipeRefresh.isRefreshing) {
+                                    binding.pbLoading.isVisible = true
+                                    binding.rvProducts.isVisible = false
+                                }
                                 binding.layoutError.root.isVisible = false
                                 binding.layoutEmpty.root.isVisible = false
                             }
                             is Resource.Success -> {
+                                binding.swipeRefresh.isRefreshing = false
                                 binding.pbLoading.isVisible = false
                                 binding.layoutError.root.isVisible = false
                                 val items = state.data
@@ -105,6 +193,7 @@ class HomeFragment : Fragment() {
                                 adapter.submitList(items)
                             }
                             is Resource.Error -> {
+                                binding.swipeRefresh.isRefreshing = false
                                 binding.pbLoading.isVisible = false
                                 binding.rvProducts.isVisible = false
                                 binding.layoutEmpty.root.isVisible = false
@@ -122,6 +211,19 @@ class HomeFragment : Fragment() {
                 }
 
                 launch {
+                    viewModel.loadMoreError.collect { errorMessage ->
+                        if (!errorMessage.isNullOrBlank()) {
+                            Snackbar.make(binding.root, errorMessage, Snackbar.LENGTH_LONG)
+                                .setAction(R.string.action_retry) {
+                                    viewModel.loadNextPage()
+                                }
+                                .show()
+                            viewModel.clearLoadMoreError()
+                        }
+                    }
+                }
+
+                launch {
                     viewModel.categories.collect { categories ->
                         renderCategoryChips(categories, viewModel.selectedCategory.value)
                     }
@@ -132,7 +234,7 @@ class HomeFragment : Fragment() {
                         if (selectedSlug != null && !binding.etSearch.text.isNullOrEmpty()) {
                             binding.etSearch.setText("")
                         }
-                        renderCategoryChips(viewModel.categories.value, selectedSlug)
+                        updateSelectedCategoryChip(selectedSlug)
                     }
                 }
             }
@@ -141,6 +243,11 @@ class HomeFragment : Fragment() {
 
     private fun renderCategoryChips(categories: List<CategoryDto>, selectedSlug: String?) {
         val chipGroup = binding.chipGroupCategories
+        if (categories == renderedCategories && chipGroup.childCount > 0) {
+            updateSelectedCategoryChip(selectedSlug)
+            return
+        }
+        renderedCategories = categories
         chipGroup.setOnCheckedStateChangeListener(null)
         chipGroup.removeAllViews()
 
@@ -152,7 +259,24 @@ class HomeFragment : Fragment() {
             chipGroup.addView(createCategoryChip(category.name, category.slug, isChecked))
         }
 
-        chipGroup.setOnCheckedStateChangeListener { group, checkedIds ->
+        attachChipListener()
+    }
+
+    private fun updateSelectedCategoryChip(selectedSlug: String?) {
+        val chipGroup = binding.chipGroupCategories
+        if (chipGroup.childCount == 0) return
+        chipGroup.setOnCheckedStateChangeListener(null)
+        chipGroup.children.filterIsInstance<Chip>().forEach { chip ->
+            val shouldCheck = (chip.tag as? String) == selectedSlug
+            if (chip.isChecked != shouldCheck) {
+                chip.isChecked = shouldCheck
+            }
+        }
+        attachChipListener()
+    }
+
+    private fun attachChipListener() {
+        binding.chipGroupCategories.setOnCheckedStateChangeListener { group, checkedIds ->
             val checkedId = checkedIds.firstOrNull() ?: View.NO_ID
             val chip = group.children.firstOrNull { it.id == checkedId } as? Chip
             val slug = chip?.tag as? String
@@ -172,6 +296,7 @@ class HomeFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        renderedCategories = emptyList()
         _binding = null
     }
 }

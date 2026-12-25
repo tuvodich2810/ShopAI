@@ -16,12 +16,32 @@
     <string name="error_missing_gemini_key">Chưa cấu hình GEMINI_API_KEY trong local.properties.</string>
 
     <!-- Home -->
-    <string name="home_title">Khám phá ShopAI</string>
+    <string name="home_title">ShopAI</string>
+    <string name="home_subtitle">Mua sắm thông minh cùng trợ lý AI</string>
     <string name="home_search_hint">Tìm kiếm sản phẩm…</string>
+    <string name="home_camera_search">Tìm bằng Camera</string>
     <string name="category_all">Tất cả</string>
     <string name="home_empty">Không tìm thấy sản phẩm phù hợp.</string>
     <string name="discount_format">-%1$d%%</string>
     <string name="rating_format">%1$.1f</string>
+
+    <!-- Camera Search (ML Kit OCR + Hybrid AI) -->
+    <string name="camera_search_title">Quét nhãn sản phẩm</string>
+    <string name="camera_search_hint">Đưa nhãn hoặc tên sản phẩm vào khung — tự động quét ổn định sau 3 khung hình</string>
+    <string name="camera_status_scanning">Đang quét (%1$d/%2$d)</string>
+    <string name="camera_status_oneshot">Quét 1 lần (%1$d/%2$d)</string>
+    <string name="camera_status_paused">Đã tạm dừng</string>
+    <string name="camera_action_pause">Tạm dừng</string>
+    <string name="camera_action_resume">Tiếp tục</string>
+    <string name="camera_action_oneshot">Quét 1 lần</string>
+    <string name="camera_action_search">Tìm sản phẩm</string>
+    <string name="camera_action_ask_ai">Hỏi ShopAI</string>
+    <string name="camera_oneshot_started">Chế độ quét 1 lần: tự dừng ngay khi chốt được chữ.</string>
+    <string name="camera_result_preview_format">Từ khóa: %1$s\nVăn bản: %2$s</string>
+    <string name="camera_hybrid_ai_prompt">Tư vấn giúp mình về sản phẩm có thông tin trên nhãn sau: %1$s</string>
+    <string name="camera_search_init_error">Không thể khởi động camera trên thiết bị này.</string>
+    <string name="camera_search_result_format">Đang tìm theo ảnh: \"%1$s\"</string>
+    <string name="camera_permission_denied">Cần cấp quyền Camera để dùng tính năng tìm kiếm bằng hình ảnh.</string>
 
     <!-- Detail -->
     <string name="detail_title">Chi tiết sản phẩm</string>
@@ -31,10 +51,15 @@
     <string name="detail_no_reviews">Chưa có đánh giá nào.</string>
     <string name="detail_reviewer_anonymous">Khách hàng</string>
     <string name="detail_add_to_cart">Thêm vào giỏ</string>
+    <string name="detail_out_of_stock">Hết hàng</string>
+    <string name="detail_image_indicator_format">%1$d/%2$d</string>
     <string name="detail_added_to_cart">Đã thêm vào giỏ hàng</string>
     <string name="detail_favorite_added">Đã thêm vào yêu thích</string>
     <string name="detail_favorite_removed">Đã bỏ khỏi yêu thích</string>
     <string name="detail_ask_ai">Hỏi ShopAI về món này</string>
+    <string name="detail_share">Chia sẻ sản phẩm</string>
+    <string name="detail_share_chooser">Chia sẻ sản phẩm qua</string>
+    <string name="detail_share_text_format">Xem sản phẩm %1$s trên ShopAI!\nGiá ưu đãi: %2$s (Đánh giá %3$.1f/5)\n%4$s</string>
     <string name="detail_ai_title">Nhận xét từ ShopAI</string>
     <string name="detail_ai_loading">ShopAI đang phân tích sản phẩm…</string>
     <string name="detail_ai_retry">Hỏi lại</string>
@@ -64,7 +89,9 @@
     <string name="cart_clear_all">Xóa giỏ</string>
     <string name="cart_clear_confirm_title">Xóa toàn bộ giỏ hàng?</string>
     <string name="cart_clear_confirm_message">Tất cả sản phẩm trong giỏ hàng sẽ bị xóa.</string>
-    <string name="cart_checkout_demo_message">Đặt hàng thành công (Demo đơn hàng tổng %1$s).</string>
+    <string name="cart_checkout_confirm_title">Xác nhận đặt hàng</string>
+    <string name="cart_checkout_confirm_message">Bạn có chắc muốn đặt đơn hàng với tổng thanh toán %1$s?</string>
+    <string name="cart_checkout_success_message">Đặt hàng thành công (Tổng %1$s).</string>
     <string name="favorite_move_to_cart">Thêm vào giỏ</string>
     <string name="favorite_remove">Bỏ thích</string>
 </resources>

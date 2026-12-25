@@ -32,7 +32,6 @@ class CartFragment : Fragment() {
 
     private lateinit var cartAdapter: CartAdapter
     private lateinit var favoriteAdapter: FavoriteAdapter
-    private var selectedTabIndex = TAB_CART
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -70,9 +69,10 @@ class CartFragment : Fragment() {
     }
 
     private fun setupTabsAndListeners() {
+        binding.tabLayout.getTabAt(viewModel.selectedTabIndex)?.select()
         binding.tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab?) {
-                selectedTabIndex = tab?.position ?: TAB_CART
+                viewModel.selectedTabIndex = tab?.position ?: TAB_CART
                 renderCurrentTab()
             }
 
@@ -93,8 +93,16 @@ class CartFragment : Fragment() {
 
         binding.btnCheckout.setOnClickListener {
             val totalText = viewModel.totalPrice.value.toPriceText()
-            val message = getString(R.string.cart_checkout_demo_message, totalText)
-            Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.cart_checkout_confirm_title)
+                .setMessage(getString(R.string.cart_checkout_confirm_message, totalText))
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.action_confirm) { _, _ ->
+                    viewModel.clearCart()
+                    val successMsg = getString(R.string.cart_checkout_success_message, totalText)
+                    Snackbar.make(binding.root, successMsg, Snackbar.LENGTH_LONG).show()
+                }
+                .show()
         }
     }
 
@@ -104,7 +112,7 @@ class CartFragment : Fragment() {
                 launch {
                     viewModel.cartItems.collect { items ->
                         cartAdapter.submitList(items)
-                        if (selectedTabIndex == TAB_CART) {
+                        if (viewModel.selectedTabIndex == TAB_CART) {
                             renderCurrentTab()
                         }
                     }
@@ -113,7 +121,7 @@ class CartFragment : Fragment() {
                 launch {
                     viewModel.favorites.collect { items ->
                         favoriteAdapter.submitList(items)
-                        if (selectedTabIndex == TAB_FAVORITES) {
+                        if (viewModel.selectedTabIndex == TAB_FAVORITES) {
                             renderCurrentTab()
                         }
                     }
@@ -129,7 +137,7 @@ class CartFragment : Fragment() {
     }
 
     private fun renderCurrentTab() {
-        if (selectedTabIndex == TAB_CART) {
+        if (viewModel.selectedTabIndex == TAB_CART) {
             val items = viewModel.cartItems.value
             binding.rvItems.adapter = cartAdapter
             binding.rvItems.isVisible = items.isNotEmpty()
