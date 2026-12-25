@@ -25,7 +25,13 @@
     <fragment
         android:id="@+id/aiChatFragment"
         android:name="com.example.shopai.ui.ai.AiChatFragment"
-        android:label="@string/nav_ai" />
+        android:label="@string/nav_ai">
+        <argument
+            android:name="initialPrompt"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
+    </fragment>
 
     <fragment
         android:id="@+id/cartFragment"

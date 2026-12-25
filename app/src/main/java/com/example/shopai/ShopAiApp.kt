@@ -9,8 +9,10 @@ import com.example.shopai.data.local.AppDatabase
 import com.example.shopai.data.remote.RetrofitClient
 import com.example.shopai.data.repository.AiRepository
 import com.example.shopai.data.repository.CartRepository
+import com.example.shopai.data.repository.OcrRepository
 import com.example.shopai.data.repository.ProductRepository
 import com.example.shopai.ui.ai.AiViewModel
+import com.example.shopai.ui.camera.OcrViewModel
 import com.example.shopai.ui.cart.CartViewModel
 import com.example.shopai.ui.detail.DetailViewModel
 import com.example.shopai.ui.home.HomeViewModel
@@ -54,6 +56,9 @@ class ShopAiApp : Application() {
                     }
                     modelClass.isAssignableFrom(CartViewModel::class.java) -> {
                         CartViewModel(cartRepository) as T
+                    }
+                    modelClass.isAssignableFrom(OcrViewModel::class.java) -> {
+                        OcrViewModel(OcrRepository()) as T
                     }
                     else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
                 }

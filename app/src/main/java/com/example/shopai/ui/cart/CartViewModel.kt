@@ -15,6 +15,8 @@ class CartViewModel(
     private val cartRepository: CartRepository
 ) : ViewModel() {
 
+    var selectedTabIndex: Int = 0
+
     val cartItems: StateFlow<List<CartItemEntity>> = cartRepository.observeCart()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -62,7 +64,7 @@ class CartViewModel(
                     productId = favorite.productId,
                     title = favorite.title,
                     price = favorite.price,
-                    discountPercentage = 0.0,
+                    discountPercentage = favorite.discountPercentage,
                     thumbnail = favorite.thumbnail,
                     quantity = 1
                 )

@@ -43,6 +43,15 @@ class AiChatFragment : Fragment() {
         setupViews()
         setupListeners()
         observeState()
+        consumeInitialPromptIfPresent()
+    }
+
+    private fun consumeInitialPromptIfPresent() {
+        val prompt = arguments?.getString("initialPrompt")?.trim().orEmpty()
+        if (prompt.isNotEmpty()) {
+            arguments?.remove("initialPrompt")
+            viewModel.send(prompt)
+        }
     }
 
     private fun setupViews() {
