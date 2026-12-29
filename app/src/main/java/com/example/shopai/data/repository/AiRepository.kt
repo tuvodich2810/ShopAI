@@ -8,6 +8,7 @@ import com.example.shopai.data.remote.api.GeminiApiService
 import com.example.shopai.data.remote.dto.Content
 import com.example.shopai.data.remote.dto.GeminiRequest
 import com.example.shopai.data.remote.dto.GenerationConfig
+import com.example.shopai.data.remote.dto.InlineData
 import com.example.shopai.data.remote.dto.Part
 import com.example.shopai.data.remote.dto.ProductDto
 import com.example.shopai.data.remote.dto.firstText
@@ -181,4 +182,95 @@ class AiRepository(
                 }
             }
         }
+
+    suspend fun analyzeCroppedObject(
+        base64Jpeg: String,
+        coarseLabel: String
+    ): Resource<ObjectVisionAdvice> = withContext(Dispatchers.IO) {
+        val apiKey = BuildConfig.GEMINI_API_KEY
+        if (apiKey.isBlank()) {
+            return@withContext Resource.Error(
+                "Chưa cấu hình GEMINI_API_KEY trong local.properties."
+            )
+        }
+
+        val prompt = buildString {
+            appendLine("Đây là ảnh vùng vật thể đã được cắt từ camera (nhóm sơ bộ ML Kit: $coarseLabel).")
+            appendLine("Hãy nhận diện chi tiết vật thể và trả lời đúng theo 2 dòng sau:")
+            appendLine("KEYWORD: <1-2 từ khóa tiếng Anh ngắn gọn để tìm sản phẩm tương tự, ví dụ: watch, laptop, phone, sunglasses, shoes, bag, perfume>")
+            appendLine("SUMMARY: <1-2 câu tiếng Việt mô tả ngắn vật thể và gợi ý sản phẩm tương tự>")
+        }
+
+        val request = GeminiRequest(
+            contents = listOf(
+                Content(
+                    role = "user",
+                    parts = listOf(
+                        Part(text = prompt),
+                        Part(inlineData = InlineData(mimeType = "image/jpeg", data = base64Jpeg))
+                    )
+                )
+            ),
+            systemInstruction = Content(
+                parts = listOf(
+                    Part("Bạn là trợ lý nhận diện sản phẩm ShopAI. Trả lời ngắn gọn, chính xác, đúng định dạng yêu cầu.")
+                )
+            ),
+            generationConfig = GenerationConfig(temperature = 0.4, maxOutputTokens = 512)
+        )
+
+        Log.d(Constants.LOG_TAG, "AiRepository.analyzeCroppedObject start bytes=${base64Jpeg.length}")
+        when (val result = safeApiCall {
+            geminiApi.generate(Constants.GEMINI_MODEL, apiKey, request)
+        }) {
+            is Resource.Error -> result
+            is Resource.Loading -> Resource.Loading
+            is Resource.Success -> {
+                val blockReason = result.data.promptFeedback?.blockReason
+                val text = result.data.firstText()
+                if (!blockReason.isNullOrBlank() || text == null) {
+                    Log.d(Constants.LOG_TAG, "AiRepository.analyzeCroppedObject blocked=$blockReason")
+                    Resource.Error("ShopAI không thể phân tích ảnh này. Hãy thử góc chụp rõ hơn.")
+                } else {
+                    Log.d(Constants.LOG_TAG, "AiRepository.analyzeCroppedObject success")
+                    Resource.Success(parseObjectVisionAdvice(text, coarseLabel))
+                }
+            }
+        }
+    }
+
+    companion object {
+        fun parseObjectVisionAdvice(rawText: String, fallbackLabel: String): ObjectVisionAdvice {
+            var keyword = ""
+            val summaryLines = mutableListOf<String>()
+
+            rawText.lines().forEach { line ->
+                val trimmed = line.trim()
+                when {
+                    trimmed.startsWith("KEYWORD:", ignoreCase = true) -> {
+                        keyword = trimmed.substringAfter(":").trim()
+                    }
+                    trimmed.startsWith("SUMMARY:", ignoreCase = true) -> {
+                        val content = trimmed.substringAfter(":").trim()
+                        if (content.isNotEmpty()) summaryLines.add(content)
+                    }
+                    trimmed.isNotEmpty() -> {
+                        summaryLines.add(trimmed)
+                    }
+                }
+            }
+
+            val finalKeyword = keyword.ifBlank { fallbackLabel.trim() }
+            val finalSummary = summaryLines.joinToString("\n").ifBlank { rawText.trim() }
+            return ObjectVisionAdvice(
+                searchKeyword = finalKeyword,
+                summary = finalSummary
+            )
+        }
+    }
 }
+
+data class ObjectVisionAdvice(
+    val searchKeyword: String,
+    val summary: String
+)

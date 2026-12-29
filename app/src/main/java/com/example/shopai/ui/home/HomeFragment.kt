@@ -27,8 +27,10 @@ import com.example.shopai.ShopAiApp
 import com.example.shopai.data.remote.dto.CategoryDto
 import com.example.shopai.databinding.FragmentHomeBinding
 import com.example.shopai.ui.camera.CameraSearchActivity
+import com.example.shopai.ui.objectdetect.ObjectDetectionActivity
 import com.example.shopai.utils.Resource
 import com.google.android.material.chip.Chip
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
@@ -43,6 +45,28 @@ class HomeFragment : Fragment() {
 
     private lateinit var adapter: ProductAdapter
     private var renderedCategories: List<CategoryDto> = emptyList()
+    private var pendingCameraAction: (() -> Unit)? = null
+
+    private val objectDetectionLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val scannedQuery = result.data
+                ?.getStringExtra(ObjectDetectionActivity.EXTRA_OBJECT_QUERY)
+                ?.trim()
+                .orEmpty()
+            if (scannedQuery.isNotEmpty() && _binding != null) {
+                binding.etSearch.setText(scannedQuery)
+                binding.etSearch.setSelection(scannedQuery.length)
+                viewModel.search(scannedQuery)
+                Snackbar.make(
+                    binding.root,
+                    getString(R.string.camera_search_result_format, scannedQuery),
+                    Snackbar.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
 
     private val cameraSearchLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -84,8 +108,10 @@ class HomeFragment : Fragment() {
     private val cameraPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
+        val action = pendingCameraAction
+        pendingCameraAction = null
         if (granted) {
-            launchCameraSearch()
+            action?.invoke()
         } else if (_binding != null) {
             Snackbar.make(
                 binding.root,
@@ -148,18 +174,37 @@ class HomeFragment : Fragment() {
             viewModel.retry()
         }
         binding.btnCameraSearch.setOnClickListener {
-            openCameraSearchWithPermission()
+            showCameraModePicker()
         }
     }
 
-    private fun openCameraSearchWithPermission() {
+    private fun showCameraModePicker() {
+        val options = arrayOf(
+            getString(R.string.camera_mode_ocr),
+            getString(R.string.camera_mode_object_detection)
+        )
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.camera_mode_picker_title)
+            .setItems(options) { _, which ->
+                if (which == 0) {
+                    runWithCameraPermission { launchCameraSearch() }
+                } else {
+                    runWithCameraPermission { launchObjectDetection() }
+                }
+            }
+            .setNegativeButton(R.string.action_cancel, null)
+            .show()
+    }
+
+    private fun runWithCameraPermission(action: () -> Unit) {
         val granted = ContextCompat.checkSelfPermission(
             requireContext(),
             Manifest.permission.CAMERA
         ) == PackageManager.PERMISSION_GRANTED
         if (granted) {
-            launchCameraSearch()
+            action()
         } else {
+            pendingCameraAction = action
             cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
         }
     }
@@ -167,6 +212,11 @@ class HomeFragment : Fragment() {
     private fun launchCameraSearch() {
         val intent = Intent(requireContext(), CameraSearchActivity::class.java)
         cameraSearchLauncher.launch(intent)
+    }
+
+    private fun launchObjectDetection() {
+        val intent = Intent(requireContext(), ObjectDetectionActivity::class.java)
+        objectDetectionLauncher.launch(intent)
     }
 
     private fun observeState() {

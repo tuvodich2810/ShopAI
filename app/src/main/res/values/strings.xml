@@ -43,6 +43,25 @@
     <string name="camera_search_result_format">Đang tìm theo ảnh: \"%1$s\"</string>
     <string name="camera_permission_denied">Cần cấp quyền Camera để dùng tính năng tìm kiếm bằng hình ảnh.</string>
 
+    <!-- Camera Mode Picker & Object Detection (ML Kit + Hybrid Gemini) -->
+    <string name="camera_mode_picker_title">Chọn chế độ quét Camera AI</string>
+    <string name="camera_mode_ocr">Quét chữ trên nhãn (ML Kit OCR)</string>
+    <string name="camera_mode_object_detection">Nhận diện vật thể (ML Kit + Gemini)</string>
+    <string name="object_detect_title">Nhận diện vật thể</string>
+    <string name="object_detect_hint">Đưa camera vào sản phẩm để khoanh vùng trực tiếp, sau đó bấm Phân tích bằng ShopAI để nhận diện chi tiết.</string>
+    <string name="object_status_starting">Đang mở camera…</string>
+    <string name="object_status_no_objects">Chưa phát hiện vật thể</string>
+    <string name="object_status_detected_count">Phát hiện %1$d vật thể</string>
+    <string name="object_status_permission_denied">Chưa cấp quyền camera</string>
+    <string name="object_status_camera_error">Lỗi khởi tạo camera</string>
+    <string name="object_label_unknown">Không rõ</string>
+    <string name="object_label_tracking">#%1$d</string>
+    <string name="object_label_format">%1$s %2$s %3$d%%</string>
+    <string name="object_action_analyze_gemini">Phân tích bằng ShopAI</string>
+    <string name="object_action_search_similar">Tìm sản phẩm tương tự</string>
+    <string name="object_analyzing_gemini">Đang cắt ảnh vật thể và gửi ShopAI phân tích…</string>
+    <string name="object_gemini_result_format">Gợi ý tìm kiếm: %1$s\n%2$s</string>
+
     <!-- Detail -->
     <string name="detail_title">Chi tiết sản phẩm</string>
     <string name="detail_brand_unknown">Thương hiệu đang cập nhật</string>

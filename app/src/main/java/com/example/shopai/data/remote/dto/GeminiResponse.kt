@@ -19,7 +19,4 @@ fun GeminiResponse.firstText(): String? =
         ?.firstOrNull()
         ?.content
         ?.parts
-        ?.firstOrNull()
-        ?.text
-        ?.trim()
-        ?.takeIf { it.isNotEmpty() }
+        ?.firstNotNullOfOrNull { it.text?.trim()?.takeIf(String::isNotEmpty) }

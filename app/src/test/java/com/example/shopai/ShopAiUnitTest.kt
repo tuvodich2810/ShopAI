@@ -9,8 +9,10 @@ import com.example.shopai.data.remote.dto.ProductDto
 import com.example.shopai.data.remote.dto.firstText
 import com.example.shopai.data.remote.dto.toCartItemEntity
 import com.example.shopai.data.remote.dto.toFavoriteEntity
+import com.example.shopai.data.repository.AiRepository
 import com.example.shopai.data.repository.OcrRepository
 import com.example.shopai.ui.camera.OcrViewModel
+import com.example.shopai.ui.objectdetect.ObjectCropUtils
 import com.example.shopai.utils.discountedPrice
 import com.example.shopai.utils.toPriceText
 import org.junit.Assert.assertEquals
@@ -100,5 +102,33 @@ class ShopAiUnitTest {
         viewModel.onTextRecognized("iPhone 15 Pro")
         assertEquals("iPhone 15", viewModel.uiState.value.extractedKeyword)
         assertTrue(viewModel.uiState.value.isPaused)
+    }
+
+    @Test
+    fun `object crop bounds clamp safely within upright image dimensions`() {
+        val clamped = ObjectCropUtils.clampCropRect(
+            left = -20,
+            top = 10,
+            right = 700,
+            bottom = 500,
+            imageWidth = 640,
+            imageHeight = 480
+        )
+        assertEquals(0, clamped?.left)
+        assertEquals(10, clamped?.top)
+        assertEquals(640, clamped?.width)
+        assertEquals(470, clamped?.height)
+
+        assertNull(ObjectCropUtils.clampCropRect(0, 0, 100, 100, 0, 480))
+    }
+
+    @Test
+    fun `gemini object vision advice parser extracts keyword and summary`() {
+        val parsed = AiRepository.parseObjectVisionAdvice(
+            rawText = "KEYWORD: sunglasses\nSUMMARY: Kính mát thời trang khung tối màu, phù hợp đi nắng.",
+            fallbackLabel = "Fashion good"
+        )
+        assertEquals("sunglasses", parsed.searchKeyword)
+        assertEquals("Kính mát thời trang khung tối màu, phù hợp đi nắng.", parsed.summary)
     }
 }

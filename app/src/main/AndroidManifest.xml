@@ -29,8 +29,11 @@
 
         <activity
             android:name=".ui.camera.CameraSearchActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.objectdetect.ObjectDetectionActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
